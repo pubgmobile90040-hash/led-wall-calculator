@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>LED Wall Calculator by Sayyed Mozzam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#04070d;
+    --bg2:#07101e;
+    --panel:#0a1424;
+    --panel2:#0d1930;
+    --panel3:#101f3a;
+    --line:#1c2f4d;
+    --line2:#274268;
+    --text:#e8f2ff;
+    --muted:#93a9c4;
+    --faint:#647b99;
+    --cyan:#22d3ee;
+    --cyan2:#00e5ff;
+    --cyan-dim:rgba(34,211,238,.12);
+    --amber:#fbbf24;
+    --green:#25d366;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-bottom:150px}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 420px at 85% -120px, rgba(0,229,255,.13), transparent 60%),
+      radial-gradient(700px 380px at -10% 240px, rgba(37,99,235,.14), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    color:var(--text);
+    font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px;
+    line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 160px}
+  h1,h2,h3{font-family:"Barlow Semi Condensed","Barlow",sans-serif;margin:0;line-height:1.08}
+  button,select,input{font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--cyan2);outline-offset:2px}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;padding:6px 2px 18px}
+  .brand h1{font-size:clamp(30px,6vw,44px);font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .brand h1 .accent{color:var(--cyan2)}
+  .brand p{margin:4px 0 0;color:var(--muted);font-size:15px}
+  .brand p strong{color:var(--text);font-weight:600}
+  .guest-pill{
+    margin-left:auto;display:inline-flex;align-items:center;gap:8px;
+    border:1px solid var(--line2);background:var(--cyan-dim);color:#a5f3fc;
+    border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:600;white-space:nowrap;
+  }
+  .guest-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:920px){
+    .grid{grid-template-columns:minmax(360px,5fr) minmax(0,7fr);align-items:start}
+    .col-left,.col-right{display:grid;gap:16px;align-content:start}
+    .col-right{position:sticky;top:16px}
+  }
+  .col-left,.col-right{display:grid;gap:16px;align-content:start;min-width:0}
+  .grid>*{min-width:0}
+
+  .card{
+    min-width:0;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:0 14px 34px rgba(0,0,0,.35);
+  }
+  .card > h2{
+    font-size:21px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--cyan);
+    display:flex;align-items:center;gap:10px;margin-bottom:4px;
+  }
+  .card > h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+  .card .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+
+  /* ---------- presets & chips ---------- */
+  .preset-label{font-size:12.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--faint);margin:14px 0 8px}
+  .preset-label:first-of-type{margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    min-height:40px;padding:8px 14px;border-radius:999px;
+    background:#0a1830;border:1px solid var(--line2);color:var(--text);
+    font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;
+    transition:border-color .15s,background .15s,color .15s;
+  }
+  .chip:hover{border-color:var(--cyan)}
+  .chip.active{background:var(--cyan);border-color:var(--cyan);color:#03222b}
+  .chip small{display:block;font-size:11.5px;font-weight:600;opacity:.75;line-height:1.1}
+
+  /* ---------- segmented mode ---------- */
+  .segmented{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#060d1a;border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:16px}
+  .segmented button{
+    min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--muted);
+    font-weight:700;font-size:15px;padding:8px 6px;
+  }
+  .segmented button.active{background:var(--panel3);color:var(--cyan2);box-shadow:inset 0 0 0 1px var(--line2)}
+
+  /* ---------- steppers ---------- */
+  .screen-row{
+    display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;
+    padding:12px 0;border-top:1px dashed var(--line);
+  }
+  .screen-row:first-of-type{border-top:0}
+  .screen-name{font-weight:700;font-size:16px}
+  .screen-name small{display:block;color:var(--faint);font-weight:500;font-size:12.5px}
+  .stepper{display:grid;gap:4px;justify-items:center}
+  .stepper .cap{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--faint)}
+  .stepper .ctrl{display:flex;align-items:stretch;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:#060d1a}
+  .stepper button{width:40px;min-height:44px;border:0;background:var(--panel3);color:var(--cyan2);font-size:20px;font-weight:700;line-height:1}
+  .stepper button:active{background:#17315c}
+  .stepper input{
+    width:54px;border:0;background:transparent;color:var(--text);text-align:center;
+    font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;padding:6px 0;
+    -moz-appearance:textfield;appearance:textfield;
+  }
+  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  @media(max-width:420px){
+    .screen-row{grid-template-columns:1fr auto auto;gap:7px}
+    .stepper button{width:36px}
+    .stepper input{width:46px;font-size:17px}
+    .screen-name{font-size:15px}
+  }
+
+  /* ---------- fields ---------- */
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{display:grid;gap:5px}
+  .field.wide{grid-column:1/-1}
+  .field label{font-size:13px;font-weight:600;color:var(--muted)}
+  .field .input-wrap{display:flex;align-items:center;background:#060d1a;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+  .field .input-wrap:focus-within{border-color:var(--cyan)}
+  .field input,.field select{
+    width:100%;min-height:46px;border:0;background:transparent;color:var(--text);
+    padding:10px 12px;font-size:16.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  }
+  .field select{appearance:none;-webkit-appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+  .field select option{background:#0a1424;color:var(--text)}
+  .field .unit{padding:0 12px 0 2px;color:var(--faint);font-size:13.5px;font-weight:600;white-space:nowrap}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  .slider-row{display:flex;align-items:center;gap:14px}
+  .slider-row input[type=range]{flex:1;accent-color:var(--cyan);height:36px;cursor:pointer}
+  .slider-val{
+    min-width:64px;text-align:center;background:var(--cyan-dim);border:1px solid var(--line2);
+    color:#a5f3fc;border-radius:10px;padding:8px 6px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;
+  }
+
+  /* ---------- preview & headline ---------- */
+  .preview-box{
+    background:
+      radial-gradient(520px 200px at 50% 0%,rgba(0,229,255,.10),transparent 65%),
+      #050b16;
+    border:1px solid var(--line);border-radius:12px;padding:10px 6px 2px;overflow:hidden;
+  }
+  .preview-box svg{display:block;width:100%;height:auto}
+  .headline{padding:16px 2px 2px;text-align:center}
+  .headline .res{
+    font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;
+    font-size:clamp(42px,9vw,64px);line-height:1;color:#fff;letter-spacing:.5px;font-variant-numeric:tabular-nums;
+  }
+  .headline .res .x{color:var(--cyan2)}
+  .headline .res-sub{color:var(--muted);font-size:15.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+  .headline .res-sub strong{color:var(--text)}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  @media(max-width:520px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:#081226;border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}
+  .tile .v{font-family:"Barlow Semi Condensed",sans-serif;font-size:26px;font-weight:700;color:var(--cyan2);line-height:1.05;font-variant-numeric:tabular-nums}
+  .tile .v small{font-size:14px;color:var(--muted);font-weight:600}
+  .tile .k{font-size:11.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--faint);margin-top:4px}
+
+  /* ---------- result rows ---------- */
+  .group-title{font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint);margin:16px 0 4px}
+  .group-title:first-of-type{margin-top:2px}
+  .rows{display:grid}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 2px;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--muted);font-size:15px}
+  .row .k small{display:block;color:var(--faint);font-size:12.5px}
+  .row .v{font-weight:700;font-size:16.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row .v small{display:block;color:var(--faint);font-weight:500;font-size:12.5px}
+  .row .v.hl{color:var(--cyan2)}
+  @media(max-width:420px){.row .v{white-space:normal}}
+
+  .breakdown{display:grid;gap:10px;margin-top:6px}
+  .bd-item{background:#081226;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .bd-item h3{font-size:17px;color:var(--cyan);text-transform:uppercase;letter-spacing:.6px}
+  .bd-item p{margin:4px 0 0;color:var(--muted);font-size:14.5px;font-variant-numeric:tabular-nums}
+  .bd-item p strong{color:var(--text)}
+
+  /* ---------- PowerCON ---------- */
+  .chain-plan{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chain{
+    background:#081226;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;
+    font-size:13.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .chain strong{color:var(--cyan2)}
+  .note{
+    margin-top:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);
+    color:#fde68a;border-radius:10px;padding:11px 13px;font-size:14px;
+  }
+  .note.info{background:var(--cyan-dim);border-color:var(--line2);color:#bae6fd}
+
+  /* ---------- actions ---------- */
+  .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media(max-width:560px){.actions{grid-template-columns:1fr}}
+  .btn{
+    min-height:52px;border-radius:12px;border:1px solid var(--line2);
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    font-weight:700;font-size:16px;text-decoration:none;padding:12px 14px;text-align:center;
+    background:var(--panel3);color:var(--text);
+  }
+  .btn svg{flex:none}
+  .btn.whatsapp{background:var(--green);border-color:var(--green);color:#052e16}
+  .btn.primary{background:var(--cyan);border-color:var(--cyan);color:#03222b}
+  .btn:active{transform:translateY(1px)}
+  .copy-feedback{min-height:22px;text-align:center;color:#86efac;font-size:14px;font-weight:600;margin-top:8px}
+
+  /* ---------- guide ---------- */
+  .guide{margin-top:16px}
+  .guide-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:6px}
+  @media(min-width:820px){.guide-grid{grid-template-columns:1fr 1fr}}
+  .guide-item{background:#081226;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;overflow:hidden}
+  .guide-item h3{font-size:19px;color:var(--cyan);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+  .guide-item p{margin:0 0 8px;color:var(--muted);font-size:15px}
+  .guide-item p:last-child{margin-bottom:0}
+  .guide-item strong{color:var(--text)}
+  .guide-item table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+  .guide-item th,.guide-item td{text-align:left;padding:6px 4px;border-bottom:1px dashed var(--line)}
+  .guide-item th{color:var(--faint);font-size:12px;letter-spacing:.8px;text-transform:uppercase}
+  .guide-item td{color:var(--muted)}
+  .guide-item td:first-child{color:var(--text);font-weight:700}
+  .guide-item tr:last-child td{border-bottom:0}
+  .formula{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;color:#a5f3fc;
+    background:#050b16;border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;
+    white-space:normal;overflow-wrap:anywhere;max-width:100%;
+  }
+  footer{color:var(--faint);font-size:13.5px;text-align:center;padding:22px 10px 4px}
+
+  /* ---------- sticky mobile summary ---------- */
+  .sticky-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:rgba(5,11,22,.94);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line2);
+    padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;align-items:center;gap:12px;
+  }
+  .sticky-bar .s-res{font-family:"Barlow Semi Condensed",sans-serif;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .sticky-bar .s-sub{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sticky-bar a{
+    margin-left:auto;flex:none;background:var(--cyan);color:#03222b;font-weight:700;text-decoration:none;
+    border-radius:10px;padding:11px 16px;font-size:15px;min-height:44px;display:inline-flex;align-items:center;
+  }
+  @media(min-width:920px){.sticky-bar{display:none}.wrap{padding-bottom:40px}}
+
+  @media print{
+    body{background:#fff;color:#111;padding:0}
+    .wrap{padding:0;max-width:none}
+    .no-print,.sticky-bar,footer{display:none !important}
+    .grid{display:block}
+    .card{background:#fff;border:1px solid #ccc;box-shadow:none;break-inside:avoid;margin-bottom:14px}
+    .card > h2,.guide-item h3,.bd-item h3{color:#0369a1}
+    .headline .res{color:#111}
+    .tile,.bd-item,.guide-item,.chain{background:#f8fafc;border-color:#ddd}
+    .tile .v{color:#0369a1}
+    .row .k,.card .sub,.guide-item p,.bd-item p{color:#444}
+    .preview-box{background:#f8fafc;border-color:#ddd}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>LED Wall <span class="accent">Calculator</span></h1>
+      <p>by <strong>Sayyed Mozzam</strong> · Resolution, size, power &amp; hardware for LED video walls</p>
+    </div>
+    <span class="guest-pill"><span class="dot"></span>Guest mode · No login needed</span>
+  </header>
+
+  <div class="grid">
+    <!-- ================= LEFT: INPUTS ================= -->
+    <div class="col-left">
+
+      <section class="card no-print" aria-labelledby="setup-h">
+        <h2 id="setup-h">Screen Setup</h2>
+        <p class="sub">Pick a preset or enter your own cabinet. Everything below updates live.</p>
+
+        <div class="preset-label">Pixel pitch presets</div>
+        <div class="chips" id="pitch-presets">
+          <button type="button" class="chip" data-pitch="1.90">P1.90</button>
+          <button type="button" class="chip" data-pitch="2.60">P2.60</button>
+          <button type="button" class="chip" data-pitch="2.90">P2.90</button>
+          <button type="button" class="chip" data-pitch="3.90">P3.90</button>
+          <button type="button" class="chip" data-pitch="4.81">P4.81</button>
+        </div>
+
+        <div class="preset-label">Cabinet size presets</div>
+        <div class="chips" id="cabinet-presets">
+          <button type="button" class="chip" data-w="500" data-h="500">500 × 500<small>mm · standard</small></button>
+          <button type="button" class="chip" data-w="500" data-h="1000">500 × 1000<small>mm · tall</small></button>
+          <button type="button" class="chip" data-w="640" data-h="480">640 × 480<small>mm · 4:3</small></button>
+          <button type="button" class="chip" data-w="320" data-h="160">320 × 160<small>mm · module</small></button>
+        </div>
+
+        <div class="preset-label">Layout</div>
+        <div class="segmented" role="group" aria-label="Screen layout">
+          <button type="button" id="mode-single" class="active">Single screen</button>
+          <button type="button" id="mode-multi">Left / Center / Right</button>
+        </div>
+
+        <div id="single-setup">
+          <div class="screen-row">
+            <div class="screen-name">Main screen<small>columns × rows of cabinets</small></div>
+            <div class="stepper">
+              <span class="cap">Columns</span>
+              <div class="ctrl">
+                <button type="button" data-step="-1" data-target="cols" aria-label="Fewer columns">−</button>
+                <input id="cols" type="number" inputmode="numeric" value="10" min="1" max="200" aria-label="Columns">
+                <button type="button" data-step="1" data-target="cols" aria-label="More columns">+</button>
+              </div>
+            </div>
+            <div class="stepper">
+              <span class="cap">Rows</span>
+              <div class="ctrl">
+                <button type="button" data-step="-1" data-target="rows" aria-label="Fewer rows">−</button>
+                <input id="rows" type="number" inputmode="numeric" value="6" min="1" max="200" aria-label="Rows">
+                <button type="button" data-step="1" data-target="rows" aria-label="More rows">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="multi-setup" hidden>
+          <div class="screen-row">
+            <div class="screen-name">Left screen<small>columns × rows</small></div>
+            <div class="stepper"><span class="cap">Columns</span>
+              <div class="ctrl">
+                <button type="button" data-step="-1" data-target="l-cols" aria-label="Left fewer columns">−</button>
+                <input id="l-cols" type="number" inputmode="numeric" value="4" min="1" max="200" aria-label="Left columns">
+                <button type="button" data-step="1" data-target="l-cols" aria-label="Left more columns">+</button>
+              </div>
+            </div>
+            <div class="stepper"><span class="cap">Rows</span>
+              <div class="ctrl">
+                <button type="button" data-step="-1" data-target="l-rows" aria-label="Left fewer rows">−</button>
+                <input id="l-rows" type="number" inputmode="numeric" value="6" min="1" max="200" aria-label="Left rows">
+                <button type="button" data-step="1" data-target="l-rows" aria-label="Left more rows">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="screen-row">
+            <div class="screen-name">Center screen<small>columns × rows</small></div>
+            <div class="stepper"><span class="cap">Columns</span>
+              <div class="ctrl">
+                <button type="button" data-step="-1" data-target="c-cols" aria-label="Center fewer columns">−</button>
+                <input id="c-cols" type="number" inputmode="numeric" value="10" min="1" max="200" aria-label="Center columns">
+                <button type="button" data-step="1" data-target="c-cols" aria-label="Center more columns">+</button>
+              </div>
+            </div>
+            <div class="stepper"><span class="cap">Rows</span>
+              <div class="ctrl">
+                <button type="button" data-step="-1" data-target="c-rows" aria-label="Center fewer rows">−</button>
+                <input id="c-rows" type="number" inputmode="numeric" value="6" min="1" max="200" aria-label="Center rows">
+                <button type="button" data-step="1" data-target="c-rows" aria-label="Center more rows">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="screen-row">
+            <div class="screen-name">Right screen<small>columns × rows</small></div>
+            <div class="stepper"><span class="cap">Columns</span>
+              <div class="ctrl">
+                <button type="button" data-step="-1" data-target="r-cols" aria-label="Right fewer columns">−</button>
+                <input id="r-cols" type="number" inputmode="numeric" value="4" min="1" max="200" aria-label="Right columns">
+                <button type="button" data-step="1" data-target="r-cols" aria-label="Right more columns">+</button>
+              </div>
+            </div>
+            <div class="stepper"><span class="cap">Rows</span>
+              <div class="ctrl">
+                <button type="button" data-step="-1" data-target="r-rows" aria-label="Right fewer rows">−</button>
+                <input id="r-rows" type="number" inputmode="numeric" value="6" min="1" max="200" aria-label="Right rows">
+                <button type="button" data-step="1" data-target="r-rows" aria-label="Right more rows">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fields" style="margin-top:16px">
+          <div class="field wide">
+            <label for="processor">Video processor</label>
+            <div class="input-wrap">
+              <select id="processor">
+                <option value="None" selected>None</option>
+                <optgroup label="NovaStar">
+                  <option>NovaStar VX1000</option>
+                  <option>NovaStar VX600</option>
+                  <option>NovaStar VX400</option>
+                  <option>NovaStar MX40 Pro</option>
+                  <option>NovaStar H9</option>
+                </optgroup>
+                <optgroup label="Brompton">
+                  <option>Brompton SX40</option>
+                  <option>Brompton S8</option>
+                </optgroup>
+                <optgroup label="Colorlight">
+                  <option>Colorlight Z6 Pro</option>
+                  <option>Colorlight X8</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card no-print" aria-labelledby="cabinet-h">
+        <h2 id="cabinet-h">Cabinet &amp; Power</h2>
+        <p class="sub">Values from your cabinet datasheet. Defaults: P2.60, 500 × 500 mm.</p>
+        <div class="fields">
+          <div class="field">
+            <label for="pitch">Pixel pitch</label>
+            <div class="input-wrap"><input id="pitch" type="number" inputmode="decimal" value="2.60" step="0.01" min="0.5" max="20"><span class="unit">mm</span></div>
+          </div>
+          <div class="field">
+            <label for="voltage">Voltage</label>
+            <div class="input-wrap"><input id="voltage" type="number" inputmode="numeric" value="220" step="1" min="90" max="480"><span class="unit">V</span></div>
+          </div>
+          <div class="field">
+            <label for="cab-w">Cabinet width</label>
+            <div class="input-wrap"><input id="cab-w" type="number" inputmode="numeric" value="500" step="1" min="50" max="2000"><span class="unit">mm</span></div>
+          </div>
+          <div class="field">
+            <label for="cab-h">Cabinet height</label>
+            <div class="input-wrap"><input id="cab-h" type="number" inputmode="numeric" value="500" step="1" min="50" max="2000"><span class="unit">mm</span></div>
+          </div>
+          <div class="field">
+            <label for="max-power">Max power / cabinet</label>
+            <div class="input-wrap"><input id="max-power" type="number" inputmode="numeric" value="160" step="1" min="1" max="3000"><span class="unit">W</span></div>
+          </div>
+          <div class="field">
+            <label for="avg-power">Average power / cabinet</label>
+            <div class="input-wrap"><input id="avg-power" type="number" inputmode="numeric" value="55" step="1" min="1" max="3000"><span class="unit">W</span></div>
+          </div>
+          <div class="field">
+            <label for="weight">Weight / cabinet</label>
+            <div class="input-wrap"><input id="weight" type="number" inputmode="decimal" value="7.5" step="0.1" min="0.1" max="200"><span class="unit">kg</span></div>
+          </div>
+          <div class="field">
+            <label for="phase">Power supply</label>
+            <div class="input-wrap">
+              <select id="phase">
+                <option value="3" selected>3-phase</option>
+                <option value="1">Single-phase</option>
+              </select>
+            </div>
+          </div>
+          <div class="field wide">
+            <label for="brightness">Brightness</label>
+            <div class="slider-row">
+              <input id="brightness" type="range" min="5" max="100" step="1" value="100" aria-label="Brightness percent">
+              <span class="slider-val" id="brightness-val">100%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= RIGHT: RESULTS ================= -->
+    <div class="col-right">
+
+      <section class="card" aria-labelledby="preview-h">
+        <h2 id="preview-h">Preview &amp; Result</h2>
+        <p class="sub">2D preview to human scale — figure is 1.7 m tall.</p>
+        <div class="preview-box" id="preview" role="img" aria-label="LED wall preview with human figure for scale"></div>
+        <div class="headline">
+          <div class="res" id="headline-res">1920 <span class="x">×</span> 1152</div>
+          <div class="res-sub" id="headline-sub"></div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><div class="v" id="tile-cabinets">60</div><div class="k">Cabinets</div></div>
+          <div class="tile"><div class="v" id="tile-power">9.60 <small>kW</small></div><div class="k">Max power</div></div>
+          <div class="tile"><div class="v" id="tile-weight">450 <small>kg</small></div><div class="k">Total weight</div></div>
+          <div class="tile"><div class="v" id="tile-ports">4</div><div class="k">Data ports</div></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="details-h">
+        <h2 id="details-h">Full Calculation</h2>
+        <p class="sub" id="details-sub"></p>
+        <div id="breakdown" class="breakdown" hidden></div>
+
+        <div class="group-title">Screen</div>
+        <div class="rows" id="rows-screen"></div>
+
+        <div class="group-title">Power &amp; Data</div>
+        <div class="rows" id="rows-power"></div>
+
+        <div class="group-title">Weight &amp; Viewing</div>
+        <div class="rows" id="rows-weight"></div>
+      </section>
+
+      <section class="card" aria-labelledby="powercon-h">
+        <h2 id="powercon-h">PowerCON Cable Plan</h2>
+        <p class="sub">Panels chained feed-to-feed. Each chain starts with a 16A PowerCON feed cable from the distribution box.</p>
+        <div class="fields no-print" style="margin-bottom:6px">
+          <div class="field">
+            <label for="chain-max">Max panels per chain</label>
+            <div class="input-wrap"><input id="chain-max" type="number" inputmode="numeric" value="8" step="1" min="1" max="40"><span class="unit">panels</span></div>
+          </div>
+          <div class="field">
+            <label>Chain limit check</label>
+            <div class="input-wrap"><input id="chain-effective" type="text" readonly value="8 panels / chain" aria-label="Effective panels per chain"></div>
+          </div>
+        </div>
+        <div class="rows" id="rows-powercon"></div>
+        <div class="preset-label">Chain plan</div>
+        <div class="chain-plan" id="chain-plan"></div>
+        <div class="note info" id="powercon-note"></div>
+      </section>
+
+      <section class="card no-print" aria-labelledby="share-h">
+        <h2 id="share-h">Share This Setup</h2>
+        <p class="sub">Send the full calculation to a client or your crew.</p>
+        <div class="actions">
+          <a class="btn whatsapp" id="btn-whatsapp" href="#" target="_blank" rel="noopener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.83 9.83 0 0 0 12.04 2m0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23m4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28"/></svg>
+            WhatsApp
+          </a>
+          <button type="button" class="btn primary" id="btn-pdf">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            Export PDF
+          </button>
+          <button type="button" class="btn" id="btn-copy">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy summary
+          </button>
+        </div>
+        <div class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= GUIDE ================= -->
+  <section class="card guide" aria-labelledby="guide-h">
+    <h2 id="guide-h">Quick Guide</h2>
+    <p class="sub">The rules behind the numbers above.</p>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <h3>Pixel Pitch</h3>
+        <p>Pixel pitch is the distance in millimetres between two LED pixels. <strong>Smaller pitch = sharper image</strong> at close distance, but more pixels to drive and usually a higher price per square metre.</p>
+        <p>Cabinet resolution is the cabinet size divided by the pitch:</p>
+        <div class="formula">cabinet px = round(cabinet mm ÷ pitch mm)</div>
+        <p id="guide-pitch-live"></p>
+      </div>
+      <div class="guide-item">
+        <h3>Viewing Distance</h3>
+        <p>A quick rule: the <strong>minimum</strong> comfortable viewing distance in metres is roughly the pitch in millimetres. The <strong>best</strong> distance is about 2–3× that.</p>
+        <table>
+          <thead><tr><th>Pitch</th><th>Minimum</th><th>Best</th></tr></thead>
+          <tbody>
+            <tr><td>P1.90</td><td>≈ 1.9 m</td><td>3.8 – 5.7 m</td></tr>
+            <tr><td>P2.60</td><td>≈ 2.6 m</td><td>5.2 – 7.8 m</td></tr>
+            <tr><td>P2.90</td><td>≈ 2.9 m</td><td>5.8 – 8.7 m</td></tr>
+            <tr><td>P3.90</td><td>≈ 3.9 m</td><td>7.8 – 11.7 m</td></tr>
+            <tr><td>P4.81</td><td>≈ 4.8 m</td><td>9.6 – 14.4 m</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guide-item">
+        <h3>Power Planning</h3>
+        <p>Always plan distribution and generator load on <strong>maximum power</strong>, not average — full-white content can hit the max. Keep each 16A feed at or below <strong>80% of its rating</strong> for safety.</p>
+        <div class="formula">3-phase current&nbsp; I = P ÷ (√3 × V) &nbsp;&nbsp;·&nbsp;&nbsp; single-phase&nbsp; I = P ÷ V</div>
+        <p>One gigabit data port carries about <strong>655,360 pixels</strong>. Data ports here are estimated from total pixels, rounded up per screen.</p>
+      </div>
+      <div class="guide-item">
+        <h3>Weight &amp; Rigging</h3>
+        <p>The total above is cabinets only. For rigging, <strong>add truss, motors, cables and hanging bars</strong> — a common allowance is 15–25% on top — then confirm the venue rigging points and floor load before the show.</p>
+        <p id="guide-weight-live"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>LED Wall Calculator by Sayyed Mozzam · Estimates for planning — always confirm against your cabinet datasheet and venue supply.</footer>
+</div>
+
+<div class="sticky-bar no-print">
+  <div style="min-width:0">
+    <div class="s-res" id="sticky-res">1920 × 1152</div>
+    <div class="s-sub" id="sticky-sub"></div>
+  </div>
+  <a href="#share-h">Share</a>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var mode = "single";
+  var last = null;
+
+  function num(id, fallback){
+    var v = parseFloat($(id).value);
+    return (isFinite(v) && v > 0) ? v : fallback;
+  }
+  function intNum(id, fallback){
+    var v = Math.round(parseFloat($(id).value));
+    if(!isFinite(v) || v < 1) return fallback;
+    return Math.min(v, 200);
+  }
+  function fmt(v, dec){
+    return v.toLocaleString("en-US",{minimumFractionDigits:dec, maximumFractionDigits:dec});
+  }
+  function trim(v, dec){
+    var s = fmt(v, dec);
+    if(s.indexOf(".") > -1) s = s.replace(/0+$/,"").replace(/\.$/,"");
+    return s;
+  }
+  function gcd(a,b){ while(b){ var t=a%b; a=b; b=t; } return a || 1; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+  function readInputs(){
+    var screens;
+    if(mode === "single"){
+      screens = [{name:"Main screen", cols:intNum("cols",10), rows:intNum("rows",6)}];
+    } else {
+      screens = [
+        {name:"Left screen",   cols:intNum("l-cols",4),  rows:intNum("l-rows",6)},
+        {name:"Center screen", cols:intNum("c-cols",10), rows:intNum("c-rows",6)},
+        {name:"Right screen",  cols:intNum("r-cols",4),  rows:intNum("r-rows",6)}
+      ];
+    }
+    return {
+      screens: screens,
+      pitch: num("pitch", 2.6),
+      cabW: num("cab-w", 500),
+      cabH: num("cab-h", 500),
+      voltage: num("voltage", 220),
+      phase: $("phase").value === "1" ? 1 : 3,
+      maxW: num("max-power", 160),
+      avgW: num("avg-power", 55),
+      weightKg: num("weight", 7.5),
+      brightness: Math.min(100, Math.max(5, num("brightness", 100))),
+      chainMax: Math.max(1, Math.min(40, Math.round(num("chain-max", 8)))),
+      processor: $("processor").value
+    };
+  }
+
+  function calculate(inp){
+    var cabResX = Math.max(1, Math.round(inp.cabW / inp.pitch));
+    var cabResY = Math.max(1, Math.round(inp.cabH / inp.pitch));
+    var PX_PER_PORT = 655360;
+
+    var screens = inp.screens.map(function(s){
+      var panels = s.cols * s.rows;
+      var resX = s.cols * cabResX, resY = s.rows * cabResY;
+      var pixels = resX * resY;
+      return {
+        name:s.name, cols:s.cols, rows:s.rows, panels:panels,
+        wM: s.cols * inp.cabW / 1000,
+        hM: s.rows * inp.cabH / 1000,
+        resX:resX, resY:resY, pixels:pixels,
+        area: (s.cols * inp.cabW / 1000) * (s.rows * inp.cabH / 1000),
+        ports: Math.max(1, Math.ceil(pixels / PX_PER_PORT))
+      };
+    });
+
+    var totals = {panels:0, pixels:0, area:0, ports:0, wM:0, hM:0};
+    screens.forEach(function(s){
+      totals.panels += s.panels;
+      totals.pixels += s.pixels;
+      totals.area += s.area;
+      totals.ports += s.ports;
+      totals.wM += s.wM;
+      totals.hM = Math.max(totals.hM, s.hM);
+    });
+
+    var maxPowerW = totals.panels * inp.maxW;
+    var avgPowerW = totals.panels * inp.avgW;
+    var brightPowerW = maxPowerW * inp.brightness / 100;
+    function current(powerW){
+      return inp.phase === 3 ? powerW / (Math.sqrt(3) * inp.voltage) : powerW / inp.voltage;
+    }
+    var weightTotal = totals.panels * inp.weightKg;
+
+    /* PowerCON: chain limited by panel count AND by 16A feed at 80% safe load */
+    var safeFeedW = 16 * inp.voltage * 0.8;
+    var powerLimitPanels = Math.max(1, Math.floor(safeFeedW / inp.maxW));
+    var effChain = Math.min(inp.chainMax, powerLimitPanels);
+    var chains = [];
+    screens.forEach(function(s){
+      var remaining = s.panels;
+      while(remaining > 0){
+        var take = Math.min(effChain, remaining);
+        chains.push({screen:s.name, panels:take});
+        remaining -= take;
+      }
+    });
+    var feedCables = chains.length;
+    var jumperCables = totals.panels - feedCables;
+
+    return {
+      inp:inp, screens:screens, totals:totals,
+      cabResX:cabResX, cabResY:cabResY,
+      maxPowerW:maxPowerW, avgPowerW:avgPowerW, brightPowerW:brightPowerW,
+      maxCurrent:current(maxPowerW), avgCurrent:current(avgPowerW),
+      brightCurrent:current(brightPowerW),
+      weightTotal:weightTotal,
+      safeFeedW:safeFeedW, powerLimitPanels:powerLimitPanels, effChain:effChain,
+      chains:chains, feedCables:feedCables, jumperCables:jumperCables,
+      fullChainW: effChain * inp.maxW
+    };
+  }
+
+  function aspectText(resX, resY){
+    var g = gcd(resX, resY);
+    return (resX/g) + ":" + (resY/g) + "  (" + trim(resX/resY,2) + ":1)";
+  }
+
+  function row(k, kSub, v, vSub, hl){
+    return '<div class="row"><div class="k">' + k +
+      (kSub ? '<small>' + kSub + '</small>' : '') +
+      '</div><div class="v' + (hl ? ' hl' : '') + '">' + v +
+      (vSub ? '<small>' + vSub + '</small>' : '') + '</div></div>';
+  }
+
+  function renderPreview(c){
+    var gap = c.screens.length > 1 ? 0.35 : 0;
+    var wallW = c.totals.wM + gap * (c.screens.length - 1);
+    var wallH = c.totals.hM;
+    var humanH = 1.7, humanW = 0.55;
+    var sceneW = wallW + 0.7 + humanW;
+    var sceneH = Math.max(wallH, humanH);
+    var W = 680, H = 380, padX = 46, topPad = 26, groundY = 322;
+    var s = Math.min((W - padX*2) / sceneW, (groundY - topPad) / sceneH);
+    var scenePxW = sceneW * s;
+    var x0 = (W - scenePxW) / 2;
+
+    var out = [];
+    out.push('<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">');
+    out.push('<defs>' +
+      '<linearGradient id="wallg" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#164e7e"/><stop offset="0.55" stop-color="#0b3a66"/><stop offset="1" stop-color="#082c52"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="glow" cx="0.5" cy="0.35" r="0.75">' +
+      '<stop offset="0" stop-color="rgba(0,229,255,0.28)"/><stop offset="1" stop-color="rgba(0,229,255,0)"/>' +
+      '</radialGradient></defs>');
+
+    /* ground */
+    out.push('<line x1="18" y1="' + groundY + '" x2="' + (W-18) + '" y2="' + groundY + '" stroke="#274268" stroke-width="1.5"/>');
+    for(var gx = 30; gx < W - 20; gx += 26){
+      out.push('<line x1="' + gx + '" y1="' + groundY + '" x2="' + (gx-8) + '" y2="' + (groundY+9) + '" stroke="#1c2f4d" stroke-width="1.2"/>');
+    }
+
+    var x = x0;
+    c.screens.forEach(function(sc){
+      var w = sc.wM * s, h = sc.hM * s, y = groundY - h;
+      out.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="url(#wallg)" stroke="#22d3ee" stroke-width="1.6"/>');
+      out.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="url(#glow)"/>');
+      var stepC = Math.max(1, Math.ceil(sc.cols / 60));
+      for(var i = stepC; i < sc.cols; i += stepC){
+        var lx = x + w * i / sc.cols;
+        out.push('<line x1="' + lx + '" y1="' + y + '" x2="' + lx + '" y2="' + groundY + '" stroke="rgba(125,211,252,0.35)" stroke-width="1"/>');
+      }
+      var stepR = Math.max(1, Math.ceil(sc.rows / 40));
+      for(var j = stepR; j < sc.rows; j += stepR){
+        var ly = y + h * j / sc.rows;
+        out.push('<line x1="' + x + '" y1="' + ly + '" x2="' + (x+w) + '" y2="' + ly + '" stroke="rgba(125,211,252,0.35)" stroke-width="1"/>');
+      }
+      if(c.screens.length > 1 && w > 62){
+        out.push('<text x="' + (x + w/2) + '" y="' + (y + 20) + '" text-anchor="middle" fill="#a5f3fc" font-size="13" font-weight="700" letter-spacing="1.5">' +
+          esc(sc.name.replace(" screen","").toUpperCase()) + '</text>');
+      }
+      /* width dimension under each screen */
+      var dy = groundY + 30;
+      out.push('<line x1="' + x + '" y1="' + dy + '" x2="' + (x+w) + '" y2="' + dy + '" stroke="#647b99" stroke-width="1"/>');
+      out.push('<line x1="' + x + '" y1="' + (dy-4) + '" x2="' + x + '" y2="' + (dy+4) + '" stroke="#647b99" stroke-width="1"/>');
+      out.push('<line x1="' + (x+w) + '" y1="' + (dy-4) + '" x2="' + (x+w) + '" y2="' + (dy+4) + '" stroke="#647b99" stroke-width="1"/>');
+      out.push('<text x="' + (x + w/2) + '" y="' + (dy + 18) + '" text-anchor="middle" fill="#93a9c4" font-size="13.5" font-weight="600">' + fmt(sc.wM,2) + ' m</text>');
+      x += w + gap * s;
+    });
+
+    /* height dimension on the left */
+    var mainH = c.screens.length > 1 ? c.screens[1].hM : c.screens[0].hM;
+    var hh = mainH * s, hy = groundY - hh, hx = Math.max(16, x0 - 22);
+    out.push('<line x1="' + hx + '" y1="' + hy + '" x2="' + hx + '" y2="' + groundY + '" stroke="#647b99" stroke-width="1"/>');
+    out.push('<line x1="' + (hx-4) + '" y1="' + hy + '" x2="' + (hx+4) + '" y2="' + hy + '" stroke="#647b99" stroke-width="1"/>');
+    out.push('<line x1="' + (hx-4) + '" y1="' + groundY + '" x2="' + (hx+4) + '" y2="' + groundY + '" stroke="#647b99" stroke-width="1"/>');
+    out.push('<text x="' + (hx - 7) + '" y="' + (hy + hh/2) + '" text-anchor="middle" fill="#93a9c4" font-size="13.5" font-weight="600" transform="rotate(-90 ' + (hx-7) + ' ' + (hy + hh/2) + ')">' + fmt(mainH,2) + ' m</text>');
+
+    /* human figure 1.7 m */
+    var humanPxH = humanH * s;
+    var hxC = x0 + wallW * s + 0.7 * s + (humanW * s) / 2;
+    var headR = Math.max(3.5, humanPxH * 0.075);
+    var headCy = groundY - humanPxH + headR;
+    var neckY = headCy + headR * 1.15;
+    var hipY = groundY - humanPxH * 0.48;
+    var shoulderY = neckY + humanPxH * 0.05;
+    var armSpread = humanPxH * 0.21, legSpread = humanPxH * 0.13;
+    var strokeW = Math.max(2.4, humanPxH * 0.045);
+    out.push('<g stroke="#e8f2ff" stroke-width="' + strokeW + '" stroke-linecap="round" fill="none">');
+    out.push('<circle cx="' + hxC + '" cy="' + headCy + '" r="' + headR + '" fill="#e8f2ff" stroke="none"/>');
+    out.push('<line x1="' + hxC + '" y1="' + neckY + '" x2="' + hxC + '" y2="' + hipY + '"/>');
+    out.push('<line x1="' + hxC + '" y1="' + shoulderY + '" x2="' + (hxC - armSpread) + '" y2="' + (hipY - humanPxH*0.04) + '"/>');
+    out.push('<line x1="' + hxC + '" y1="' + shoulderY + '" x2="' + (hxC + armSpread) + '" y2="' + (hipY - humanPxH*0.04) + '"/>');
+    out.push('<line x1="' + hxC + '" y1="' + hipY + '" x2="' + (hxC - legSpread) + '" y2="' + groundY + '"/>');
+    out.push('<line x1="' + hxC + '" y1="' + hipY + '" x2="' + (hxC + legSpread) + '" y2="' + groundY + '"/>');
+    out.push('</g>');
+    out.push('<text x="' + hxC + '" y="' + (groundY + 30) + '" text-anchor="middle" fill="#93a9c4" font-size="13" font-weight="600">1.7 m</text>');
+
+    out.push('</svg>');
+    $("preview").innerHTML = out.join("");
+  }
+
+  function summaryLines(c){
+    var inp = c.inp, t = c.totals;
+    var L = [];
+    L.push("LED WALL CALCULATOR - by Sayyed Mozzam");
+    L.push("--------------------------------------");
+    L.push("Pixel pitch: P" + fmt(inp.pitch,2) + "  |  Cabinet: " + trim(inp.cabW,0) + " x " + trim(inp.cabH,0) + " mm");
+    L.push("Processor: " + inp.processor);
+    L.push("");
+    c.screens.forEach(function(s){
+      L.push(s.name + ": " + s.cols + " x " + s.rows + " cabinets (" + s.panels + " panels)");
+      L.push("  Size: " + fmt(s.wM,2) + " x " + fmt(s.hM,2) + " m  |  Resolution: " + s.resX + " x " + s.resY + " px");
+    });
+    L.push("");
+    L.push("Total cabinets: " + t.panels);
+    L.push("Cabinet resolution: " + c.cabResX + " x " + c.cabResY + " px");
+    L.push("Total pixels: " + fmt(t.pixels/1e6,2) + " MP");
+    L.push("Total area: " + fmt(t.area,2) + " m2 (" + fmt(t.area*10.7639,1) + " sq ft)");
+    L.push("Max power: " + fmt(c.maxPowerW/1000,2) + " kW  |  Average: " + fmt(c.avgPowerW/1000,2) + " kW");
+    L.push("Power at " + inp.brightness + "% brightness: " + fmt(c.brightPowerW/1000,2) + " kW");
+    L.push("Supply: " + inp.voltage + "V " + (inp.phase===3 ? "3-phase" : "single-phase") +
+           "  |  Max current: " + fmt(c.maxCurrent,1) + " A" + (inp.phase===3 ? " per phase" : ""));
+    L.push("Gigabit data ports (est.): " + t.ports);
+    L.push("16A PowerCON feed cables: " + c.feedCables + "  |  Jumper cables: " + c.jumperCables);
+    L.push("Distribution outputs needed: " + c.feedCables);
+    L.push("Total weight: " + fmt(c.weightTotal,0) + " kg (" + fmt(c.weightTotal*2.20462,0) + " lbs)");
+    L.push("Viewing distance: min approx " + trim(inp.pitch,2) + " m, best " +
+           trim(inp.pitch*2,1) + "-" + trim(inp.pitch*3,1) + " m");
+    return L;
+  }
+
+  function render(){
+    var c = calculate(readInputs());
+    last = c;
+    var inp = c.inp, t = c.totals, single = c.screens.length === 1;
+    var main = single ? c.screens[0] : c.screens[1];
+
+    $("brightness-val").textContent = inp.brightness + "%";
+
+    /* headline */
+    if(single){
+      $("headline-res").innerHTML = main.resX + ' <span class="x">×</span> ' + main.resY;
+      $("headline-sub").innerHTML = "<strong>" + fmt(main.wM,2) + " × " + fmt(main.hM,2) + " m</strong> · " +
+        main.cols + " × " + main.rows + " cabinets · P" + fmt(inp.pitch,2) + " · " + aspectText(main.resX, main.resY);
+      $("sticky-res").textContent = main.resX + " × " + main.resY;
+    } else {
+      $("headline-res").innerHTML = fmt(t.pixels/1e6,2) + ' <span class="x">MP</span>';
+      $("headline-sub").innerHTML = "Left + Center + Right · <strong>" + t.panels + " cabinets</strong> · P" + fmt(inp.pitch,2) +
+        " · center " + main.resX + " × " + main.resY;
+      $("sticky-res").textContent = fmt(t.pixels/1e6,2) + " MP total";
+    }
+    $("sticky-sub").textContent = fmt(t.wM,2) + " m wide · " + fmt(c.maxPowerW/1000,2) + " kW max · " + fmt(c.weightTotal,0) + " kg";
+
+    $("tile-cabinets").textContent = t.panels;
+    $("tile-power").innerHTML = fmt(c.maxPowerW/1000,2) + " <small>kW</small>";
+    $("tile-weight").innerHTML = fmt(c.weightTotal,0) + " <small>kg</small>";
+    $("tile-ports").textContent = t.ports;
+
+    $("details-sub").textContent =
+      "P" + fmt(inp.pitch,2) + " · " + trim(inp.cabW,0) + " × " + trim(inp.cabH,0) + " mm cabinets · " +
+      inp.voltage + "V " + (inp.phase===3 ? "3-phase" : "single-phase") +
+      (inp.processor !== "None" ? " · " + inp.processor : "");
+
+    /* per-screen breakdown (multi) */
+    var bd = $("breakdown");
+    if(single){ bd.hidden = true; bd.innerHTML = ""; }
+    else {
+      bd.hidden = false;
+      bd.innerHTML = c.screens.map(function(s){
+        return '<div class="bd-item"><h3>' + esc(s.name) + '</h3><p>' +
+          s.cols + " × " + s.rows + " = <strong>" + s.panels + " cabinets</strong> · " +
+          fmt(s.wM,2) + " × " + fmt(s.hM,2) + " m · <strong>" + s.resX + " × " + s.resY + " px</strong> · " +
+          aspectText(s.resX,s.resY) + " · " + s.ports + " data port" + (s.ports>1?"s":"") + "</p></div>";
+      }).join("");
+    }
+
+    /* screen rows */
+    var ft = function(m){ return fmt(m*3.28084,2) + " ft"; };
+    var screenRows = "";
+    if(single){
+      screenRows += row("Screen size", "", fmt(main.wM,2) + " × " + fmt(main.hM,2) + " m", ft(main.wM) + " × " + ft(main.hM), true);
+      screenRows += row("Screen resolution", "", main.resX + " × " + main.resY + " px", "aspect " + aspectText(main.resX, main.resY), true);
+    } else {
+      screenRows += row("Combined width", "Left + Center + Right, side by side", fmt(t.wM,2) + " m", ft(t.wM), true);
+      screenRows += row("Tallest screen height", "", fmt(t.hM,2) + " m", ft(t.hM));
+    }
+    screenRows += row("Cabinet resolution", trim(inp.cabW,0) + "×" + trim(inp.cabH,0) + " mm ÷ P" + fmt(inp.pitch,2),
+                      c.cabResX + " × " + c.cabResY + " px");
+    screenRows += row("Total pixels", "", fmt(t.pixels/1e6,2) + " MP", t.pixels.toLocaleString("en-US") + " px");
+    screenRows += row("Total area", "", fmt(t.area,2) + " m²", fmt(t.area*10.7639,1) + " sq ft");
+    screenRows += row("Total cabinets", "", String(t.panels), inp.weightKg + " kg each");
+    $("rows-screen").innerHTML = screenRows;
+
+    /* power rows */
+    var perPhase = inp.phase===3 ? " per phase" : "";
+    var powerRows = "";
+    powerRows += row("Max power", t.panels + " × " + trim(inp.maxW,0) + " W", fmt(c.maxPowerW/1000,2) + " kW",
+                     fmt(c.maxCurrent,1) + " A" + perPhase + " @ " + inp.voltage + "V", true);
+    powerRows += row("Average power", t.panels + " × " + trim(inp.avgW,0) + " W", fmt(c.avgPowerW/1000,2) + " kW",
+                     fmt(c.avgCurrent,1) + " A" + perPhase);
+    powerRows += row("Power at " + inp.brightness + "% brightness", "scaled from max power",
+                     fmt(c.brightPowerW/1000,2) + " kW", fmt(c.brightCurrent,1) + " A" + perPhase);
+    powerRows += row("Gigabit data ports (est.)", "655,360 px per port, per screen", String(t.ports),
+                     inp.processor !== "None" ? "check " + inp.processor + " outputs" : "", true);
+    powerRows += row("16A power cables (est.)", "one PowerCON feed per chain", String(c.feedCables));
+    $("rows-power").innerHTML = powerRows;
+
+    /* weight & viewing rows */
+    var wRows = "";
+    wRows += row("Total weight", "cabinets only", fmt(c.weightTotal,0) + " kg", fmt(c.weightTotal*2.20462,0) + " lbs", true);
+    wRows += row("Weight per m²", "", fmt(t.area>0 ? c.weightTotal/t.area : 0,1) + " kg/m²");
+    wRows += row("Minimum viewing distance", "≈ pitch in metres", "≈ " + trim(inp.pitch,2) + " m");
+    wRows += row("Best viewing distance", "2–3× pitch", trim(inp.pitch*2,1) + " – " + trim(inp.pitch*3,1) + " m");
+    $("rows-weight").innerHTML = wRows;
+
+    /* PowerCON */
+    $("chain-effective").value = c.effChain + " panels / chain" +
+      (c.effChain < inp.chainMax ? " (power-limited)" : "");
+    var pcRows = "";
+    pcRows += row("Power chains", "max " + c.effChain + " panels each", String(c.chains.length), "", true);
+    pcRows += row("Feed cables (16A PowerCON)", "distribution → first panel", String(c.feedCables));
+    pcRows += row("Jumper cables", "panel → panel inside chains", String(c.jumperCables));
+    pcRows += row("Distribution outputs needed", "", String(c.feedCables) + " × 16A");
+    pcRows += row("Full chain load", c.effChain + " × " + trim(inp.maxW,0) + " W max",
+                  fmt(c.fullChainW/1000,2) + " kW", fmt(c.fullChainW/inp.voltage,1) + " A @ " + inp.voltage + "V");
+    $("rows-powercon").innerHTML = pcRows;
+
+    var MAX_SHOWN = 48;
+    var planHtml = c.chains.slice(0, MAX_SHOWN).map(function(ch, i){
+      var label = single ? "Chain " + (i+1) : ch.screen.replace(" screen","") + " chain";
+      return '<span class="chain">' + esc(label) + ' · <strong>' + ch.panels + ' panels</strong></span>';
+    }).join("");
+    if(c.chains.length > MAX_SHOWN){
+      planHtml += '<span class="chain">+ ' + (c.chains.length - MAX_SHOWN) + ' more chains</span>';
+    }
+    $("chain-plan").innerHTML = planHtml;
+
+    var note = $("powercon-note");
+    if(c.effChain < inp.chainMax){
+      note.textContent = "Chain length reduced to " + c.effChain + " panels: at " + trim(inp.maxW,0) +
+        " W max per cabinet, more panels would pass the safe 80% load of a 16A feed (" +
+        fmt(c.safeFeedW/1000,2) + " kW @ " + inp.voltage + "V).";
+    } else {
+      note.textContent = "A full chain of " + c.effChain + " panels draws " + fmt(c.fullChainW/1000,2) +
+        " kW max (" + fmt(c.fullChainW/inp.voltage,1) + " A) — inside the safe 80% load of a 16A feed (" +
+        fmt(c.safeFeedW/1000,2) + " kW @ " + inp.voltage + "V).";
+    }
+
+    /* guide live lines */
+    $("guide-pitch-live").innerHTML = "Your setup: <strong>P" + fmt(inp.pitch,2) + "</strong> on a " +
+      trim(inp.cabW,0) + " × " + trim(inp.cabH,0) + " mm cabinet gives <strong>" +
+      c.cabResX + " × " + c.cabResY + " px</strong> per cabinet.";
+    $("guide-weight-live").innerHTML = "Your setup: <strong>" + fmt(c.weightTotal,0) + " kg</strong> of cabinets" +
+      " — plan roughly <strong>" + fmt(c.weightTotal*1.2,0) + " kg</strong> with a 20% rigging allowance.";
+
+    renderPreview(c);
+    syncPresets(inp);
+
+    /* WhatsApp link */
+    $("btn-whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(summaryLines(c).join("\n"));
+  }
+
+  function syncPresets(inp){
+    var pitchBtns = document.querySelectorAll("#pitch-presets .chip");
+    pitchBtns.forEach(function(b){
+      b.classList.toggle("active", Math.abs(parseFloat(b.dataset.pitch) - inp.pitch) < 0.005);
+    });
+    var cabBtns = document.querySelectorAll("#cabinet-presets .chip");
+    cabBtns.forEach(function(b){
+      b.classList.toggle("active",
+        parseFloat(b.dataset.w) === inp.cabW && parseFloat(b.dataset.h) === inp.cabH);
+    });
+  }
+
+  /* ---------- PDF export (generated in-page, no print dialog) ---------- */
+  function makePdf(lines){
+    var perPage = 44, pages = [];
+    for(var i = 0; i < lines.length; i += perPage) pages.push(lines.slice(i, i + perPage));
+    if(!pages.length) pages.push([]);
+    function escPdf(s){ return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)"); }
+    var objects = [];
+    function addObj(body){ objects.push(body); return objects.length; }
+    var fontId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+    var fontBoldId = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+    var pageIds = [];
+    var contentIds = pages.map(function(pageLines, pi){
+      var stream = "BT 48 792 Td 15 TL\n";
+      pageLines.forEach(function(line, li){
+        var bold = (pi === 0 && li === 0);
+        stream += (bold ? "/F2 16 Tf\n" : "/F1 11.5 Tf\n");
+        stream += "(" + escPdf(line) + ") Tj T*\n";
+      });
+      stream += "ET";
+      return addObj("<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream");
+    });
+    var pagesId = objects.length + pages.length + 1;
+    contentIds.forEach(function(cid){
+      pageIds.push(addObj("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 595 842] " +
+        "/Resources << /Font << /F1 " + fontId + " 0 R /F2 " + fontBoldId + " 0 R >> >> " +
+        "/Contents " + cid + " 0 R >>"));
+    });
+    addObj("<< /Type /Pages /Kids [" + pageIds.map(function(id){ return id + " 0 R"; }).join(" ") +
+           "] /Count " + pageIds.length + " >>");
+    var catalogId = addObj("<< /Type /Catalog /Pages " + pagesId + " 0 R >>");
+
+    var pdf = "%PDF-1.4\n";
+    var offsets = [0];
+    objects.forEach(function(body, idx){
+      offsets.push(pdf.length);
+      pdf += (idx+1) + " 0 obj\n" + body + "\nendobj\n";
+    });
+    var xrefPos = pdf.length;
+    pdf += "xref\n0 " + (objects.length + 1) + "\n";
+    pdf += "0000000000 65535 f \n";
+    for(var j = 1; j <= objects.length; j++){
+      pdf += ("0000000000" + offsets[j]).slice(-10) + " 00000 n \n";
+    }
+    pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root " + catalogId + " 0 R >>\n" +
+           "startxref\n" + xrefPos + "\n%%EOF";
+    return new Blob([pdf], {type:"application/pdf"});
+  }
+
+  $("btn-pdf").addEventListener("click", function(){
+    if(!last) return;
+    var blob = makePdf(summaryLines(last));
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "LED-Wall-Calculator.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    $("copy-feedback").textContent = "PDF downloaded — check your downloads folder.";
+  });
+
+  $("btn-copy").addEventListener("click", function(){
+    if(!last) return;
+    var text = summaryLines(last).join("\n");
+    function done(){ $("copy-feedback").textContent = "Summary copied — paste it anywhere."; }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ $("copy-feedback").textContent = "Copy not available here — use WhatsApp or PDF instead."; }
+      ta.remove();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  });
+
+  /* ---------- wiring ---------- */
+  document.querySelectorAll("#pitch-presets .chip").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("pitch").value = b.dataset.pitch;
+      render();
+    });
+  });
+  document.querySelectorAll("#cabinet-presets .chip").forEach(function(b){
+    b.addEventListener("click", function(){
+      $("cab-w").value = b.dataset.w;
+      $("cab-h").value = b.dataset.h;
+      render();
+    });
+  });
+  document.querySelectorAll("[data-step]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var input = $(b.dataset.target);
+      var v = Math.round(parseFloat(input.value)) || 1;
+      v = Math.min(200, Math.max(1, v + parseInt(b.dataset.step, 10)));
+      input.value = v;
+      render();
+    });
+  });
+  $("mode-single").addEventListener("click", function(){
+    mode = "single";
+    $("mode-single").classList.add("active");
+    $("mode-multi").classList.remove("active");
+    $("single-setup").hidden = false;
+    $("multi-setup").hidden = true;
+    render();
+  });
+  $("mode-multi").addEventListener("click", function(){
+    mode = "multi";
+    $("mode-multi").classList.add("active");
+    $("mode-single").classList.remove("active");
+    $("single-setup").hidden = true;
+    $("multi-setup").hidden = false;
+    render();
+  });
+
+  ["cols","rows","l-cols","l-rows","c-cols","c-rows","r-cols","r-rows",
+   "pitch","cab-w","cab-h","voltage","max-power","avg-power","weight",
+   "phase","brightness","chain-max","processor"].forEach(function(id){
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
